@@ -979,4 +979,4 @@ def protected_code(overwrite, programs, level3_only, suffixes, dry_run):
 if __name__ == '__main__':
     parser = define_options()
     args = parser.parse_args()
-    protected_code(args.overwrite, args.programs, args.level3_only, args.suffixes)
+    protected_code(args.overwrite, args.programs, args.level3_only, args.suffixes, args.dry_run)
