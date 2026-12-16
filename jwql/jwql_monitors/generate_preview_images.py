@@ -565,7 +565,7 @@ def generate_preview_images(overwrite, programs=None, level3_only=False, suffixe
         (the default), preview images are generated for all suffixes.
 
     dry_run : bool
-        If True, show the parameters that would be used
+        If True, show the parameters that would be used, but do not actually run.
     """
     # Get a list of programs to create preview images for. First, generate a list of all
     # possible programs. We can compare any user inputs to this list, and if there are no
