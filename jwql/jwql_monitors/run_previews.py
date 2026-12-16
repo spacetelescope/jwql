@@ -28,17 +28,20 @@ def on_disk(program_id, filesystem):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--dry-run", action="store_true",
-                        help="list the programs without processing them")
+    parser.add_argument("--dry_run", "--dry-run", action="store_true",
+                        help="pass --dry_run to generate_preview_images.py")
     parser.add_argument("--limit", type=int,
                         help="only process the N most recent programs")
     args, passthrough = parser.parse_known_args()
+    if args.dry_run:
+        # Needs a generate_preview_images.py that defines --dry_run.
+        passthrough.append("--dry_run")
 
     filesystem = get_config()["filesystem"]
     if not os.path.isdir(filesystem):
         sys.exit(f"jwql filesystem not found: {filesystem}")
 
-    programs = get_all_programs_and_times()  # newest first
+    programs = get_jwst_programs()  # newest first
     local = [pid for pid, _ in programs if on_disk(pid, filesystem)]
     print(f"{len(programs)} programs in MAST, {len(local)} on disk")
     local = local[:args.limit]
@@ -46,8 +49,6 @@ def main():
     failed = []
     for i, pid in enumerate(local, 1):
         print(f"[{i}/{len(local)}] program {pid}", flush=True)
-        if args.dry_run:
-            continue
         # A separate process per program, so one crash doesn't stop the rest.
         result = subprocess.run(
             [sys.executable, "-m", MODULE, "-p", pid, *passthrough])

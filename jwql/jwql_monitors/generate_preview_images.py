@@ -441,6 +441,7 @@ def define_options(parser=None, usage=None, conflict_handler='resolve'):
     parser.add_argument('-p', '--programs', nargs='+', type=int, help='List of program IDs to generate preview images for. If omitted, all programs will be done.')
     parser.add_argument('--level3_only', action='store_true', help='Create preview images for level 3 files only.')
     parser.add_argument('--suffixes', nargs='+', type=str, help='List of file suffixes (e.g. "rate", "i2d") to create preview images for. If omitted, all suffixes will be done.')
+    parser.add_argument('--dry_run', action='store_true', default=None, help='If set, do not run, but show the parameters that would be used.')
     return parser
 
 
@@ -543,7 +544,7 @@ def get_base_output_name(filename_dict):
 
 @log_fail
 @log_info
-def generate_preview_images(overwrite, programs=None, level3_only=False, suffixes=None):
+def generate_preview_images(overwrite, programs=None, level3_only=False, suffixes=None, dry_run=False):
     """The main function of the ``generate_preview_image`` module.
     See module docstring for further details.
 
@@ -562,6 +563,9 @@ def generate_preview_images(overwrite, programs=None, level3_only=False, suffixe
     suffixes : list
         List of suffixes (e.g. rate, i2d) for which to generate preview images. IF None,
         (the default), preview images are generated for all suffixes.
+
+    dry_run : bool
+        If True, show the parameters that would be used
     """
     # Get a list of programs to create preview images for. First, generate a list of all
     # possible programs. We can compare any user inputs to this list, and if there are no
@@ -596,6 +600,14 @@ def generate_preview_images(overwrite, programs=None, level3_only=False, suffixe
     # Process programs in parallel
     pool = multiprocessing.Pool(processes=int(SETTINGS['cores']), maxtasksperchild=1)
     program_list = [(element, overwrite, level3_only, suffixes) for element in program_list]
+
+    # If a dry run, print parameters to the log
+    if dry_run:
+        logging.info(f'Dry run. Parameters:')
+        for ele in program_list:
+            logging.info(f'    {ele}')
+        return
+
     results = pool.starmap(process_program, program_list)
     pool.close()
     pool.join()
@@ -937,7 +949,7 @@ def process_program(program, overwrite, level3_only, suffixes):
 
 
 @lock_module
-def protected_code(overwrite, programs, level3_only, suffixes):
+def protected_code(overwrite, programs, level3_only, suffixes, dry_run):
     """Protected code ensures only 1 instance of module will run at any given time
 
     Parameters
@@ -953,11 +965,14 @@ def protected_code(overwrite, programs, level3_only, suffixes):
 
     suffixes : list
         List of suffixes to run
+
+    dry_run : bool
+        If True, do not generate preview images
     """
     module = os.path.basename(__file__).strip('.py')
     start_time, log_file = initialize_instrument_monitor(module)
 
-    generate_preview_images(overwrite, programs=programs, level3_only=level3_only, suffixes=suffixes)
+    generate_preview_images(overwrite, programs=programs, level3_only=level3_only, suffixes=suffixes, dry_run=dry_run)
     update_monitor_table(module, start_time, log_file)
 
 
