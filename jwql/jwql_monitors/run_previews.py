@@ -41,7 +41,7 @@ def main():
     if not os.path.isdir(filesystem):
         sys.exit(f"jwql filesystem not found: {filesystem}")
 
-    programs = get_jwst_programs()  # newest first
+    programs = get_all_programs_and_times()  # newest first
     local = [pid for pid, _ in programs if on_disk(pid, filesystem)]
     print(f"{len(programs)} programs in MAST, {len(local)} on disk")
     local = local[:args.limit]
