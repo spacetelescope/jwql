@@ -12,9 +12,14 @@ from datetime import datetime
 URL = "https://www.stsci.edu/jwst-program-info/visits/?program={}&download="
 
 # Statuses meaning no more data is expected from a visit. A repeat of a failed
-# or skipped visit shows up with its own pending status. "Executed" and
-# "Collecting" are left out because data is still on its way to the archive.
-DONE = {"completed", "archived", "failed", "skipped"}
+# or skipped visit shows up with its own pending status. "Executed"
+# implies that data are still on their way to the archive, implying that for our
+# purposes, the observation is not complete.
+# It's not uncommon for observations to get stuck in the "Collecting" state,
+# so we include this with the list of states indicating an observation is complete.
+# Complete programs will have their time since last data collection checked,
+# as a way of adding in a delay for incoming data to get into the archive.
+DONE = {"completed", "archived", "failed", "skipped", "collecting"}
 
 
 def parse_report(xml_data):
@@ -35,7 +40,8 @@ def parse_report(xml_data):
         statuses[status] += 1
         end = (visit.findtext("endTime") or "").strip()
         if end:
-            ends.append(datetime.strptime(end, "%b %d, %Y %H:%M:%S"))
+            if end != 'None Found':
+                ends.append(datetime.strptime(end, "%b %d, %Y %H:%M:%S"))
         parts = {p.strip() for p in status.lower().split(" - ")}
         if "withdrawn" in parts:
             continue

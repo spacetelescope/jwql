@@ -81,7 +81,6 @@ def main():
             continue
         selected += 1
         if args.dry_run:
-            print(f"Call generate_preview_images.py with PID {pid}")
             continue
         # A separate process per program, so one crash doesn't stop the rest.
         result = subprocess.run(
