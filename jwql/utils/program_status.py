@@ -1,0 +1,69 @@
+#!/usr/bin/env python
+"""Check whether JWST programs are complete, using STScI visit status reports.
+
+    python program_status.py 2107 1345
+"""
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from collections import Counter
+from datetime import datetime
+
+URL = "https://www.stsci.edu/jwst-program-info/visits/?program={}&download="
+
+# Statuses meaning no more data is expected from a visit. A repeat of a failed
+# or skipped visit shows up with its own pending status. "Executed" and
+# "Collecting" are left out because data is still on its way to the archive.
+DONE = {"completed", "archived", "failed", "skipped"}
+
+
+def parse_report(xml_data):
+    """Summarize one visit status report (XML bytes or str).
+
+    "complete" is True only if every visit that hasn't been withdrawn has
+    a status in DONE. Everything else counts as not done.
+    "last_end" is the latest visit end time in the report, or None.
+    """
+    root = ET.fromstring(xml_data)
+    if root.tag != "visitStatusReport":
+        raise ValueError(f"Unexpected XML root element: {root.tag!r}")
+
+    statuses, remaining, ends = Counter(), [], []
+    for visit in root.findall("visit"):
+        status = " - ".join(
+            (s.text or "").strip() for s in visit.findall("status"))
+        statuses[status] += 1
+        end = (visit.findtext("endTime") or "").strip()
+        if end:
+            ends.append(datetime.strptime(end, "%b %d, %Y %H:%M:%S"))
+        parts = {p.strip() for p in status.lower().split(" - ")}
+        if "withdrawn" in parts:
+            continue
+        if not parts <= DONE:  # every part, e.g. of "Failed - Archived"
+            remaining.append(
+                (visit.get("observation"), visit.get("visit"), status))
+
+    active = sum(n for s, n in statuses.items()
+                 if "withdrawn" not in s.lower())
+    return {
+        "complete": active > 0 and not remaining,
+        "statuses": dict(statuses),
+        "remaining": remaining,  # (observation, visit, status)
+        "last_end": max(ends, default=None),
+    }
+
+
+def get_program_status(program_id, timeout=30):
+    """Download and summarize the report for one program."""
+    with urllib.request.urlopen(URL.format(int(program_id)),
+                                timeout=timeout) as response:
+        return parse_report(response.read())
+
+
+if __name__ == "__main__":
+    for pid in sys.argv[1:]:
+        info = get_program_status(pid)
+        print(pid, "complete" if info["complete"] else "NOT complete",
+              info["statuses"])
+        for obs, visit, status in info["remaining"]:
+            print(f"    observation {obs}, visit {visit}: {status}")

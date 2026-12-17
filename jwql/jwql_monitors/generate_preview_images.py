@@ -604,8 +604,10 @@ def generate_preview_images(overwrite, programs=None, level3_only=False, suffixe
     # If a dry run, print parameters to the log
     if dry_run:
         logging.info(f'Dry run. Parameters:')
-        for ele in program_list:
-            logging.info(f'    {ele}')
+        params = ("Program", "overwrite", "level3_only", "suffixes")
+        for element in program_list:
+            for ele, param in zip(element, params):
+                logging.info(f'    {ele}: {param}')
         return
 
     results = pool.starmap(process_program, program_list)
