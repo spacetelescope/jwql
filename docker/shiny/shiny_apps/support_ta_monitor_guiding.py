@@ -1394,7 +1394,6 @@ def visit_guiding_sequence(visitid, verbose=True, include_performance=True):
     logging.debug(f"That visit used {which_si}")
 
     # Retrieve the OSS log messages for that visit
-    # visitstart = astropy.io.fits.getheader(filenames[0])['VSTSTART']  # use actual visit start time from header
     logstart = guiding_file_table[0][
                    'Time Start'] - 2 * astropy.units.hour  # guess, padded more than enough for slew times
     logstop = guiding_file_table[-1]['Time End'] + 10 * astropy.units.minute  # guess
