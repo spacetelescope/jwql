@@ -334,7 +334,7 @@ def guiding_performance_plot(sci_filename=None, visitid=None, verbose=True, save
     gs_fn = gs_fns[0]
 
     # We may have multiple GS filenames returned, in the case where the data is split into several segments
-    # If so, concatenat them
+    # If so, concatenate them
 
     dither_times = []
     last_gs_fn_middle= ''
