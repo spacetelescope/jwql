@@ -18,13 +18,67 @@ Use
 import logging
 import os
 
+from astropy.time import Time
 from astroquery.mast import Mast
+import pyvo
 
 from jwql.utils.constants import MAST_QUERY_LIMIT
 
 # Increase the limit on the number of entries that can be returned by
 # a MAST query.
 Mast._portal_api_connection.PAGESIZE = MAST_QUERY_LIMIT
+
+TAP_URL = "https://mast.stsci.edu/vo-tap/api/v0.1/caom"
+
+
+def get_all_programs_and_times(tap_url=TAP_URL, page_size=1000):
+    """Return a list of (program_id, last_exposure_end), newest first.
+
+    program_id is a string. last_exposure_end is a timezone-naive
+    datetime in UTC. Results are fetched in pages to stay under the
+    service's row limit.
+    """
+    service = pyvo.dal.TAPService(tap_url)
+    latest = {}
+    last_id = ""
+
+    # t_max is the end time of an observation, in Modified Julian Date (UTC).
+    # calib_level > 0 leaves out planned observations that have no data yet.
+    WHERE = """
+    FROM dbo.ObsPointing
+    WHERE obs_collection = 'JWST'
+        AND calib_level > 0
+        AND proposal_id IS NOT NULL
+        AND t_max IS NOT NULL
+    """
+
+    while True:
+        # Each page starts after the last program ID of the previous one.
+        after = last_id.replace("'", "''")
+        page = service.run_async(
+            f"SELECT TOP {page_size} proposal_id, MAX(t_max) AS last_t_max "
+            f"{WHERE} AND proposal_id > '{after}' "
+            "GROUP BY proposal_id ORDER BY proposal_id"
+        ).to_table()
+        if len(page) == 0:
+            break
+        for row in page:
+            latest[str(row["proposal_id"])] = float(row["last_t_max"])
+        last_id = str(page["proposal_id"][-1])
+
+    # Independent check that nothing was skipped.
+    count = service.run_async(
+        f"SELECT COUNT(DISTINCT proposal_id) AS n {WHERE}"
+    ).to_table()
+    expected = int(count["n"][0])
+    if len(latest) < expected:
+        raise RuntimeError(f"Got {len(latest)} of {expected} programs")
+
+    programs = [
+        (pid, Time(mjd, format="mjd", scale="utc").to_datetime())
+        for pid, mjd in latest.items()
+    ]
+    return sorted(programs, key=lambda p: p[1], reverse=True)
 
 
 def get_program_obs_nums(instrument, program):
