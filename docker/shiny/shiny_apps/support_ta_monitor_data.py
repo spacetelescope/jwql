@@ -26,20 +26,11 @@ def _obs_list_from_astroquery(instrument, mode=""):
     from astroquery.mast import MastMissions
     logging.info(f"Loading {instrument} {mode} from Astroquery")
     mission = MastMissions(mission='jwst')
-#     exp_type = f"{EXP_TYPE_MAPPING[instrument.lower()]}{mode.upper()}*"
-#     logging.debug(f"Looking for exposure type {exp_type}")
     columns = ['fileSetName', 'program', 'observtn', 'visit_id', 'exp_type', 'subarray']
-#     mode_sci = mission.query_criteria(exp_type=exp_type, select_cols=columns, limit=500000)
-#     logging.debug(f"Found {len(mode_sci)} exposures")
-#     visits = set(mode_sci['visit_id'])
-#     logging.debug(f"{len(visits)} unique visits")
     exp_type = f"{EXP_TYPE_MAPPING[instrument.lower()]}TACQ"
     apername = f"{EXP_APER_MAPPING[instrument][mode]}"
     logging.debug(f"Loading {instrument} TA exposures {exp_type}")
     ta_list = mission.query_criteria(exp_type=exp_type, apername=apername, select_cols=columns, limit=500000)
-#     logging.debug(f"Found {len(ta_exposures)} unique exposures")
-#     logging.debug("Combining exposure lists")
-#     ta_list = ta_exposures[[v in visits for v in ta_exposures['visit_id']]]
     logging.info(f"Found {len(ta_list)} {mode} TA exposures")
     return ta_list
 
