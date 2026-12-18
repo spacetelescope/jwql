@@ -290,7 +290,7 @@ def get_oss_log_messages(visitid=None, start_time=None, end_time=None):
         msg_table = astropy.table.Table([msg_times, messages, msg_ids, msg_srcs],
                                        names = ['TIME', "EVENT_MSG", "EVENT_MSG_ID", "EVENT_MSG_SRC"])
     else:
-        logging.debug("INconsistent number of EVENT_MSG and EVENT_MSG_ID records returned; matching based on telemetry time stamps ")
+        logging.debug("Inconsistent number of EVENT_MSG and EVENT_MSG_ID records returned; matching based on telemetry time stamps ")
         # This occurs for instance in visit V07344017001, a NIRCam WFSC visit.
 
         msg_table = astropy.table.Table([msg_times[0:1], messages[0:1], msg_ids[0:1], msg_srcs[0:1]],
