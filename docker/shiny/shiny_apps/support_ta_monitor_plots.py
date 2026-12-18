@@ -52,28 +52,6 @@ def _miri_box_limits(hdul):
         xlim = (294, 294 + boxsize)
         ylim = (269, 269 + boxsize)
 
-#     if xlim[1] is not None:
-#         dat_region = hdul['SCI'].data[xlim[0]:xlim[1], ylim[0]:ylim[1]]
-# 
-#         non_nan_y = []
-#         for row in range(dat_region.shape[0]):
-#             if not np.all(np.isnan(dat_region[row,:])):
-#                 non_nan_y.append(row)
-# 
-#         non_nan_x = []
-#         for row in range(dat_region.shape[1]):
-#             if not np.all(np.isnan(dat_region[:,row])):
-#                 non_nan_x.append(row)
-# 
-#         if (len(non_nan_x) > 1) and (len(non_nan_y) > 1):
-#             x_lim_low = min(non_nan_x) + xlim[0]
-#             x_lim_high = max(non_nan_x) + xlim[1]
-# 
-#             y_lim_low = min(non_nan_y) + ylim[0]
-#             y_lim_high = max(non_nan_y) + ylim[1]
-# 
-#             xlim, ylim = (x_lim_low, x_lim_high), (y_lim_low, y_lim_high)
-
     return xlim, ylim
 
 
