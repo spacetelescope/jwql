@@ -15,12 +15,14 @@ EXP_TYPE_MAPPING = {
     "miri": "MIR_",
 }
 
+
 EXP_APER_MAPPING = {
     "miri": {
         "mrs": "MIRIM_TAMRS",
         "lrs": "MIRIM_TALRS"
     },
 }
+
 
 def _obs_list_from_astroquery(instrument, mode=""):
     from astroquery.mast import MastMissions
@@ -34,6 +36,7 @@ def _obs_list_from_astroquery(instrument, mode=""):
     logging.info(f"Found {len(ta_list)} {mode} TA exposures")
     return ta_list
 
+
 def _obs_list_from_jwql(instrument, mode=""):
     import django
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "jwql.website.jwql_proj.settings")
@@ -45,6 +48,7 @@ def _obs_list_from_jwql(instrument, mode=""):
     results = RootFileInfo.objects.filter(aperture=aperture).filter(exp_type=exp_type)
     obs_list = [x.root_name for x in results if "seg" not in x.root_name]
     return sorted(obs_list)
+
 
 def _obs_list_from_filesystem(instrument, mode):
     exposure_list = set()
@@ -82,6 +86,7 @@ def _uncal_acq_from_astroquery(data_dir, current_obs):
         return data_files[0]
     return None
 
+
 def _uncal_acq_from_jwql(current_obs):
     if current_obs is None:
         return None
@@ -94,6 +99,7 @@ def _uncal_acq_from_jwql(current_obs):
     except FileNotFoundError as e:
         logging.info(f"Exposure {current_obs} not found: {e}")
     return None
+
 
 def _uncal_acq_from_filesystem(current_obs):
     if current_obs is None:
@@ -113,6 +119,7 @@ def _cal_acq_from_astroquery(data_dir, current_obs):
         return data_files[0]
     return None
 
+
 def _cal_acq_from_jwql(current_obs):
     if current_obs is None:
         return None
@@ -131,6 +138,7 @@ def _cal_acq_from_jwql(current_obs):
     except FileNotFoundError as e:
         logging.info(f"Exposure {current_obs} not found: {e}")
     return None
+
 
 def _cal_acq_from_filesystem(current_obs):
     if current_obs is None:
@@ -179,6 +187,7 @@ def _check_acq_from_astroquery(instrument, ta_list, data_dir, current_obs):
         return data_files[0]
     return None
 
+
 def _check_acq_from_jwql(instrument, current_obs):
     import django
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "jwql.website.jwql_proj.settings")
@@ -217,6 +226,7 @@ def _check_acq_from_jwql(instrument, current_obs):
                 if check_observation == observation:
                     logging.info(f"Found check file at {result_path}")
                     return result_path
+
 
 def _check_acq_from_filesystem(current_obs, instrument):
     if current_obs is None:
