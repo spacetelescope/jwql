@@ -22,26 +22,36 @@ URL = "https://www.stsci.edu/jwst-program-info/visits/?program={}&download="
 DONE = {"completed", "archived", "failed", "skipped", "collecting"}
 
 
+
 def parse_report(xml_data):
     """Summarize one visit status report (XML bytes or str).
 
     "complete" is True only if every visit that hasn't been withdrawn has
     a status in DONE. Everything else counts as not done.
     "last_end" is the latest visit end time in the report, or None.
+    "visits" maps "<obs><visit>", each zero-padded to 3 digits, to a tuple
+    (status, end time as a datetime, or None if the report has none).
     """
     root = ET.fromstring(xml_data)
     if root.tag != "visitStatusReport":
         raise ValueError(f"Unexpected XML root element: {root.tag!r}")
 
-    statuses, remaining, ends = Counter(), [], []
+    statuses, remaining, ends, visits = Counter(), [], [], {}
     for visit in root.findall("visit"):
         status = " - ".join(
             (s.text or "").strip() for s in visit.findall("status"))
         statuses[status] += 1
-        end = (visit.findtext("endTime") or "").strip()
+        end_text = (visit.findtext("endTime") or "").strip()
+        # The report uses "None Found" when a visit has no end time.
+        if end_text and end_text.lower() != "none found":
+            end = datetime.strptime(end_text, "%b %d, %Y %H:%M:%S")
+        else:
+            end = None
         if end:
-            if end != 'None Found':
-                ends.append(datetime.strptime(end, "%b %d, %Y %H:%M:%S"))
+            ends.append(end)
+        key = f"{visit.get('observation').strip().zfill(3)}" \
+              f"{visit.get('visit').strip().zfill(3)}"
+        visits[key] = (status, end)
         parts = {p.strip() for p in status.lower().split(" - ")}
         if "withdrawn" in parts:
             continue
@@ -56,6 +66,8 @@ def parse_report(xml_data):
         "statuses": dict(statuses),
         "remaining": remaining,  # (observation, visit, status)
         "last_end": max(ends, default=None),
+        # e.g. observation 1, visit 2 -> "001002": (status, end time or None)
+        "visits": visits,
     }
 
 
