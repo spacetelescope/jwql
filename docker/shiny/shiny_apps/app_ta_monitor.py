@@ -11,6 +11,7 @@ import matplotlib.pyplot as plt
 from asgiref.sync import sync_to_async
 from astropy.io import fits
 from astroquery.mast import MastMissions
+from jwql.utils.constants.JWST_INSTRUMENT_NAMES_MIXEDCASE
 import numpy as np
 import os
 from pathlib import Path
@@ -30,13 +31,6 @@ logging.info(f"Running Standalone: {running_standalone}")
 
 plt.rcParams["font.weight"] = "bold"
 plt.rcParams["axes.labelweight"] = "bold"  # Optional: also bolds axis title
-
-CANONICAL_NAMES = {
-    "miri": "MIRI",
-    "nircam": "NIRCam",
-    "niriss": "NIRISS",
-    "nirspec": "NIRSpec"
-}
 
 data_source = reactive.value(None)
 figure_source = reactive.value(None)
@@ -449,8 +443,8 @@ def server(input, output, session):
     def dynamic_title():
         logging.info("dynamic_title_start")
         selected_instrument = current_instrument()
-        if selected_instrument in CANONICAL_NAMES:
-            display_name = CANONICAL_NAMES[selected_instrument]
+        if selected_instrument in JWST_INSTRUMENT_NAMES_MIXEDCASE:
+            display_name = JWST_INSTRUMENT_NAMES_MIXEDCASE[selected_instrument]
             logging.info(f"Updating navbar title to {display_name}")
             return ui.span(display_name, class_="navbar-brand")
         logging.info("dynamic_title_end")
@@ -496,7 +490,7 @@ def server(input, output, session):
             if "inst" in parsed_params:
                 instrument = parsed_params["inst"][0].lower()
                 logging.info(f"Got instrument {instrument}")
-                if instrument in CANONICAL_NAMES:
+                if instrument in JWST_INSTRUMENT_NAMES_MIXEDCASE:
                     for panel in instrument_ui[instrument]["panels"]:
                         ui.insert_nav_panel(
                             id="nav_toplevel",
@@ -509,7 +503,7 @@ def server(input, output, session):
                     return
             # Currently, just make MIRI either way.
             instrument = "miri"
-            ui.update_page_title(f"{CANONICAL_NAMES[instrument]}")
+            ui.update_page_title(f"{JWST_INSTRUMENT_NAMES_MIXEDCASE[instrument]}")
             current_instrument.set(instrument)
             for panel in instrument_ui[instrument]["panels"]:
                 ui.insert_nav_panel(
