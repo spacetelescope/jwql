@@ -790,7 +790,6 @@ def guiding_performance_jitterball(sci_filename, visitid=None, gs_filename=None,
         ax_histx.text(0.5, 0.98, f'mean: {ymean:.3f}\n$\\sigma$: {ystd:.3f}', horizontalalignment='center', verticalalignment='top')
         ax_histy.text(0.02, 0.5, f'mean: {xmean:.3f}\n$\\sigma$: {xstd:.3f}', horizontalalignment='left', verticalalignment='center')
     else:
-        #ax.text(0.5, 0.02, f'Y mean: {ymean:.3f}   $\\sigma$: {ystd:.3f}  mas\nX mean: {xmean:.3f}   $\\sigma$: {xstd:.3f}   mas', horizontalalignment='center', verticalalignment='bottom',
         ax.text(0.5, 0.02, f'Y jitter $\\sigma$: {ystd:.3f} mas\nX jitter $\\sigma$: {xstd:.3f} mas', horizontalalignment='center', verticalalignment='bottom',
                 transform=ax.transAxes)
 
