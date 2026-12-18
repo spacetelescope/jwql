@@ -588,7 +588,7 @@ def guiding_dithers_plot(visitid, verbose=True, save=False, alpha=0.2,
     for row in exposure_table:
 
         if ignore_ta_exposures:
-            if 'TACQ' in row['exp_type'] or 'TACONFIRM' in row['exp_type'] or 'WATA' in row['exp_type']:
+            if 'TACQ' in row['exp_type'] or 'TACONFIRM' in row['exp_type'] or 'WATA' in row['exp_type'] or 'MSATA' in row['exp_type']:
                 continue
 
         exp_begin = row['date_beg_mjd']
